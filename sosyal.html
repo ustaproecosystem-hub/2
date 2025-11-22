@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a1a">
+    <title>USTA SOSYAL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        html {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #000000;
+            color: white;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* iOS SAFARI 100VH DÜZELTMESİ */
+        @supports (-webkit-touch-callout: none) {
+            body {
+                min-height: -webkit-fill-available;
+            }
+        }
+        
+        .safe-area-container {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom, 10px));
+            position: relative;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 100%;
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 20px 15px;
+            border: 2px solid #333333;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            margin: auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .main-title {
+            font-size: clamp(1.4em, 6vw, 1.8em);
+            background: linear-gradient(135deg, #ffffff 0%, #a8a8a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        
+        .subtitle {
+            color: #cccccc;
+            font-size: clamp(0.85em, 4vw, 1em);
+        }
+        
+        .social-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .social-card {
+            background: #333333;
+            border: 1px solid #555555;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            touch-action: manipulation;
+        }
+        
+        .social-card:active {
+            background: #555555;
+            transform: scale(0.98);
+            border-color: #333333;
+        }
+        
+        .social-logo {
+            width: 45px;
+            height: 45px;
+            margin: 0 auto 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .instagram {
+            background: #333333;
+            border: 2px solid #555555;
+        }
+        
+        .youtube {
+            background: #333333;
+            border: 2px solid #555555;
+        }
+        
+        .account-name {
+            font-size: clamp(1em, 4vw, 1.1em);
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+        
+        .account-handle {
+            color: #cccccc;
+            font-size: clamp(0.75em, 3.5vw, 0.85em);
+            margin-bottom: 8px;
+        }
+        
+        .account-desc {
+            color: #999999;
+            font-size: clamp(0.7em, 3.5vw, 0.8em);
+            line-height: 1.4;
+            margin-bottom: 10px;
+            flex-grow: 1;
+        }
+        
+        .follow-btn {
+            background: linear-gradient(135deg, #333333 0%, #555555 100%);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: clamp(0.8em, 3.5vw, 0.85em);
+            transition: all 0.3s ease;
+            width: 100%;
+            flex-shrink: 0;
+            border: 1px solid #555555;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .follow-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 12px rgba(51, 51, 51, 0.3);
+            background: linear-gradient(135deg, #555555 0%, #333333 100%);
+        }
+        
+        .follow-btn:disabled {
+            background: #666666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            border-color: #666666;
+        }
+
+        /* OTOMATİK EKRAN SENKRONİZASYONU */
+        
+        /* Küçük ekranlar (iPhone SE gibi) */
+        @media (max-height: 670px) {
+            .safe-area-container {
+                padding: 8px;
+                padding-bottom: calc(8px + env(safe-area-inset-bottom, 8px));
+                justify-content: flex-start;
+            }
+            
+            .container {
+                padding: 15px 12px;
+                margin-top: 10px;
+            }
+            
+            .social-card {
+                min-height: 160px;
+                padding: 12px;
+            }
+            
+            .social-logo {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+                margin-bottom: 10px;
+            }
+            
+            .header {
+                margin-bottom: 20px;
+            }
+        }
+
+        /* Çok küçük ekranlar */
+        @media (max-height: 570px) {
+            .safe-area-container {
+                padding: 5px;
+                padding-bottom: calc(5px + env(safe-area-inset-bottom, 5px));
+            }
+            
+            .container {
+                padding: 12px 10px;
+                margin-top: 5px;
+            }
+            
+            .social-card {
+                min-height: 150px;
+                padding: 10px;
+            }
+            
+            .social-logo {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+            
+            .header {
+                margin-bottom: 15px;
+            }
+            
+            .account-desc {
+                font-size: 0.75em;
+                margin-bottom: 8px;
+            }
+        }
+
+        /* Yatay mod optimizasyonu */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .safe-area-container {
+                padding: 5px;
+                padding-bottom: calc(5px + env(safe-area-inset-bottom, 5px));
+                justify-content: flex-start;
+            }
+            
+            .container {
+                padding: 10px;
+                margin-top: 5px;
+                max-width: 95%;
+            }
+            
+            .social-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 10px;
+            }
+            
+            .social-card {
+                min-height: 140px;
+                padding: 10px;
+            }
+            
+            .social-logo {
+                width: 35px;
+                height: 35px;
+                margin-bottom: 8px;
+            }
+            
+            .account-desc {
+                margin-bottom: 6px;
+                font-size: 0.75em;
+            }
+        }
+
+        /* Ultra küçük ekranlar için emergency fix */
+        @media (max-height: 480px) {
+            .safe-area-container {
+                padding: 3px;
+                padding-bottom: calc(3px + env(safe-area-inset-bottom, 3px));
+            }
+            
+            .container {
+                padding: 8px;
+                margin-top: 2px;
+            }
+            
+            .social-card {
+                min-height: 130px;
+                padding: 8px;
+            }
+            
+            .social-logo {
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+                margin-bottom: 6px;
+            }
+            
+            .account-name {
+                font-size: 0.9em;
+            }
+            
+            .account-handle {
+                font-size: 0.7em;
+            }
+            
+            .account-desc {
+                font-size: 0.7em;
+                line-height: 1.3;
+            }
+            
+            .follow-btn {
+                min-height: 40px;
+                padding: 8px 12px;
+                font-size: 0.75em;
+            }
+        }
+
+        /* Büyük ekranlar için */
+        @media (min-height: 800px) {
+            .safe-area-container {
+                padding: 20px;
+                padding-bottom: calc(20px + env(safe-area-inset-bottom, 20px));
+            }
+            
+            .container {
+                padding: 25px 20px;
+            }
+            
+            .social-card {
+                min-height: 200px;
+            }
+        }
+
+        /* Tablet ve büyük cihazlar */
+        @media (min-width: 768px) {
+            .safe-area-container {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+        }
+
+        /* REDUCED MOTION DESTEĞİ */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+
+        /* PERFORMANS İYİLEŞTİRMELERİ */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #333;
+            border-top: 4px solid #555;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* SCROLLBAR GİZLEME */
+        body::-webkit-scrollbar {
+            display: none;
+        }
+        
+        body {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOADING OVERLAY -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="safe-area-container">
+        <div class="container">
+            <div class="header">
+                <h1 class="main-title">USTA SOSYAL</h1>
+                <p class="subtitle">Sosyal Medya Ağlarımız</p>
+            </div>
+            
+            <div class="social-grid">
+                <div class="social-card" onclick="openInstagram('ustaahsapurunleri')">
+                    <div class="social-logo instagram">Instagram</div>
+                    <div class="account-name">Instagram</div>
+                    <div class="account-handle">@ustaahsapurunleri</div>
+                    <div class="account-desc">
+                        Ana Instagram hesabımız. En yeni ürünlerimiz, kampanyalar ve güncel duyurular burada!
+                    </div>
+                    <button class="follow-btn" onclick="event.stopPropagation(); openInstagram('ustaahsapurunleri')">
+                        Takip Et
+                    </button>
+                </div>
+                
+                <div class="social-card" onclick="openInstagram('ustaahsapurunleri_de')">
+                    <div class="social-logo instagram">Instagram.DE</div>
+                    <div class="account-name">Instagram.DE</div>
+                    <div class="account-handle">@ustaahsapurunleri_de</div>
+                    <div class="account-desc">
+                        Almanya için özel içerikler. Avrupa pazarına yönelik ürünler ve duyurular.
+                    </div>
+                    <button class="follow-btn" onclick="event.stopPropagation(); openInstagram('ustaahsapurunleri_de')">
+                        Takip Et
+                    </button>
+                </div>
+                
+                <div class="social-card">
+                    <div class="social-logo youtube">YouTube</div>
+                    <div class="account-name">Usta Ahşap YouTube</div>
+                    <div class="account-handle">@ustaahsap</div>
+                    <div class="account-desc">
+                        Ürün tanıtımları, yapım aşamaları ve özel içerikler YouTube kanalımızda!
+                    </div>
+                    <button class="follow-btn" disabled>
+                        Yakında Aktif
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // OTOMATİK EKRAN SENKRONİZASYONU SİSTEMİ
+        let isProcessing = false;
+        
+        // EKRAN BOYUTUNA GÖRE OTOMATİK AYARLAMA
+        function autoAdjustLayout() {
+            const safeAreaContainer = document.querySelector('.safe-area-container');
+            const container = document.querySelector('.container');
+            const screenHeight = window.innerHeight;
+            const screenWidth = window.innerWidth;
+            
+            // Ekran boyutuna göre dinamik padding
+            if (screenHeight < 570) {
+                // Çok küçük ekranlar
+                safeAreaContainer.style.padding = '3px';
+                safeAreaContainer.style.paddingBottom = 'calc(3px + env(safe-area-inset-bottom, 3px))';
+                container.style.marginTop = '2px';
+            } else if (screenHeight < 670) {
+                // Küçük ekranlar
+                safeAreaContainer.style.padding = '5px';
+                safeAreaContainer.style.paddingBottom = 'calc(5px + env(safe-area-inset-bottom, 5px))';
+                container.style.marginTop = '5px';
+            } else if (screenHeight > 800) {
+                // Büyük ekranlar
+                safeAreaContainer.style.padding = '20px';
+                safeAreaContainer.style.paddingBottom = 'calc(20px + env(safe-area-inset-bottom, 20px))';
+                container.style.marginTop = '0';
+            } else {
+                // Normal ekranlar
+                safeAreaContainer.style.padding = '10px';
+                safeAreaContainer.style.paddingBottom = 'calc(10px + env(safe-area-inset-bottom, 10px))';
+                container.style.marginTop = '0';
+            }
+            
+            // Yatay mod için ek optimizasyon
+            if (screenWidth > screenHeight && screenHeight < 500) {
+                safeAreaContainer.style.justifyContent = 'flex-start';
+                container.style.maxWidth = '95%';
+            } else {
+                safeAreaContainer.style.justifyContent = 'center';
+                container.style.maxWidth = '100%';
+            }
+            
+            // Taşma kontrolü
+            const containerHeight = container.offsetHeight;
+            const availableHeight = screenHeight - 
+                parseInt(getComputedStyle(safeAreaContainer).paddingTop) - 
+                parseInt(getComputedStyle(safeAreaContainer).paddingBottom);
+            
+            if (containerHeight > availableHeight) {
+                // Eğer taşma varsa, scroll etkinleştir
+                safeAreaContainer.style.overflowY = 'auto';
+                safeAreaContainer.style.justifyContent = 'flex-start';
+            } else {
+                safeAreaContainer.style.overflowY = 'visible';
+                safeAreaContainer.style.justifyContent = 'center';
+            }
+        }
+        
+        // LOADING YÖNETİMİ
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+        
+        // DEBOUNCE FONKSİYONU
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // INSTAGRAM AÇMA FONKSİYONU
+        function openInstagram(username) {
+            if (isProcessing) return;
+            isProcessing = true;
+            
+            showLoading();
+            
+            setTimeout(() => {
+                try {
+                    const instagramUrl = `https://instagram.com/${username}`;
+                    const newWindow = window.open(instagramUrl, '_blank');
+                    
+                    if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+                        window.location.href = instagramUrl;
+                    }
+                    
+                } catch (error) {
+                    console.error('Instagram açılırken hata:', error);
+                    window.location.href = `https://instagram.com/${username}`;
+                }
+                
+                setTimeout(() => {
+                    hideLoading();
+                    isProcessing = false;
+                }, 1000);
+            }, 300);
+        }
+        
+        // SAYFA YÜKLENDİĞİNDE
+        window.addEventListener('load', function() {
+            autoAdjustLayout();
+            
+            // iOS için özel optimizasyonlar
+            if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
+                document.body.style.webkitOverflowScrolling = 'touch';
+            }
+            
+            // Android için optimizasyonlar
+            if (/Android/.test(navigator.userAgent)) {
+                document.body.style.overflowScrolling = 'touch';
+            }
+            
+            // İlk yüklemede taşma kontrolü
+            setTimeout(autoAdjustLayout, 100);
+        });
+        
+        // BOYUT DEĞİŞİKLİKLERİ İZLEME
+        const debouncedAdjust = debounce(autoAdjustLayout, 50);
+        window.addEventListener('resize', debouncedAdjust);
+        window.addEventListener('orientationchange', function() {
+            setTimeout(autoAdjustLayout, 150);
+        });
+        
+        // SAYFA GÖRÜNÜRLÜĞÜ DEĞİŞİKLİĞİ
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                setTimeout(autoAdjustLayout, 100);
+            }
+        });
+        
+        // DOKUNMA OLAYLARI İÇİN OPTİMİZASYON
+        document.addEventListener('touchstart', function() {}, {passive: true});
+        
+        // SAYFA KAPANIRKEN TEMİZLİK
+        window.addEventListener('beforeunload', function() {
+            isProcessing = false;
+        });
+    </script>
+</body>
+</html>

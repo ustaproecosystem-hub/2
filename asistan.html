@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UstaPRO - Sipariş Takip</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 12px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            background: #111;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .main-title {
+            font-size: 1.5em;
+            color: #ffffff;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .musteri-bilgisi {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .musteri-bilgisi h3 {
+            font-size: 1.2em;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+        
+        /* PDF BUTONLARI: YAN YANA VE CEP TELEFONUNA UYUMLU */
+        .pdf-buttons-container {
+            display: flex;
+            flex-direction: row; 
+            flex-wrap: wrap; 
+            gap: 12px;
+            margin: 20px 0;
+            justify-content: space-between;
+        }
+        
+        .pdf-button {
+            background: #2a2a2a;
+            color: #ffffff;
+            border: 1px solid #444;
+            padding: 16px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            
+            flex: 1; 
+            min-width: 45%; 
+            
+            text-align: center;
+            min-height: 55px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .pdf-button.active {
+            background: #FF6B00;
+            border-color: #FF8C00;
+        }
+        
+        .pdf-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .surec-baslik {
+            text-align: center;
+            margin: 25px 0 20px 0;
+            padding: 15px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 10px;
+        }
+        
+        .siparis-listesi {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .siparis-karti {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .siparis-satir {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .siparis-ust-bilgi {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .tarih {
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        .durum {
+            background: #2d5b5b;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8em;
+        }
+        
+        .durum.beklemede { background: #5b4a2d; color: #ffd699; }
+        .durum.planlama { background: #2d4a5b; color: #99ccff; }
+        .durum.iptal { background: #5b2d2d; color: #ff9999; }
+        
+        .aciklama {
+            color: #ccc;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        
+        .hata-mesaji {
+            background: #2d1a1a;
+            border: 1px solid #5b2d2d;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            color: #ff9999;
+        }
+
+        .loading {
+            display: none;
+            color: #4CAF50;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .large-touch-button {
+            background: #2a2a2a;
+            color: #ffffff;
+            border: 1px solid #444;
+            padding: 18px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin: 25px auto 10px auto;
+            display: block;
+            text-align: center;
+        }
+        
+        .pdf-info {
+            text-align: center;
+            color: #888;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+        
+        .success-message {
+            color: #4CAF50;
+        }
+        
+        .error-message {
+            color: #ff9999;
+        }
+    </style>
+</head>
+<body>
+    <div id="musteriContainer" class="container" style="display: none;">
+        <div class="header">
+            <h1 class="main-title">Sipariş Takip Asistanı</h1>
+            <p>Müşteri Sipariş Takip Sistemi</p>
+        </div>
+
+        <div id="musteriBilgisi" class="musteri-bilgisi">
+            <h3 id="musteriAdi">Yükleniyor...</h3>
+            <p id="toplamSiparis">Sipariş bilgileri yükleniyor</p>
+        </div>
+
+        <div class="pdf-buttons-container" id="musteriPdfButtons">
+            <div class="pdf-info" id="pdfInfo" style="display: none;"></div>
+            <a href="#" id="teklifPdfBtn" class="pdf-button" disabled onclick="handlePdfClick(event)">
+                📄 Teklif Formu (Yükleniyor...)
+            </a>
+            <a href="#" id="sozlesmePdfBtn" class="pdf-button" disabled onclick="handlePdfClick(event)">
+                📑 Sözleşme (Yükleniyor...)
+            </a>
+        </div>
+
+        <div id="loadingCustomer" class="loading">Sipariş bilgileriniz yükleniyor...</div>
+
+        <div id="hataMesaji" class="hata-mesaji" style="display: none;"></div>
+
+        <div class="surec-baslik">
+            <h2>Operasyonel Süreç Takvimi</h2>
+        </div>
+
+        <div id="musteriSiparisListesi" class="siparis-listesi"></div>
+
+        <button onclick="window.close()" class="large-touch-button">Sayfayı Kapat</button>
+    </div>
+
+    <div id="demoContainer" class="container">
+        <div class="header">
+            <h1 class="main-title">Sipariş Takip Asistanı</h1>
+            <p>Sistem Deneyimi - Demo Versiyon</p>
+        </div>
+
+        <div class="musteri-bilgisi">
+            <h3>BURCU ÖZSOY</h3>
+            <p>Sipariş Tarihi: 13.10.2025 | Toplam 18 işlem kaydı</p>
+        </div>
+
+        <div class="pdf-buttons-container">
+            <a href="2025-010 nl.Teklif Formu Burcu Özsoy.pdf" target="_blank" class="pdf-button active">
+                📄 Teklif Formu
+            </a>
+            <a href="Burcu Özsoy Sözleşme.pdf" target="_blank" class="pdf-button active">
+                📑 Sözleşme
+            </a>
+        </div>
+
+        <div class="surec-baslik">
+            <h2>Operasyonel Süreç Takvimi</h2>
+        </div>
+
+        <div class="siparis-listesi">
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">15.10.2025</div><div class="durum planlama">Ölçüm</div></div><div class="aciklama">Müşteri evinde/ofisinde detaylı ölçüm alındı, teknik çizim için veriler kaydedildi</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">22.10.2025</div><div class="durum planlama">Çizim</div></div><div class="aciklama">3D teknik çizimi ile AR Artırılmış gerçeklik çizimleri tamamlandı, müşteri onayına sunuldu</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">27.10.2025</div><div class="durum">Malzeme</div></div><div class="aciklama">Mdf lam/Ham Mdf malzeme seçimi yapıldı, kalite kontrolü tamamlandı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">06.11.2025</div><div class="durum">Satınalma</div></div><div class="aciklama">İmalata uygun malzemeler tespit edildi, siparişleri çekildi</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">11.11.2025</div><div class="durum">Aksesuar</div></div><div class="aciklama">İmalata uygun aksesuar malzemelerin siparişleri verildi</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">14.11.2025</div><div class="durum">Boyahane</div></div><div class="aciklama">Avrupa normlarına uygun astar ve boya malzemeleri boyahaneye ulaştı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">19.11.2025</div><div class="durum beklemede">Kesim</div></div><div class="aciklama">18mm Ham Mdf/Mdf Lam panellerin hassas kesim işlerine başlandı, kenar pahları alındı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">28.11.2025</div><div class="durum beklemede">Zımpara</div></div><div class="aciklama">Tüm yüzeyler zımparalandı, pürüzsüz yüzey elde edildi</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">30.11.2025</div><div class="durum beklemede">Astarlama</div></div><div class="aciklama">Su bazlı astar uygulandı, kuruması bekleniyor</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">02.12.2025</div><div class="durum beklemede">Kurutma</div></div><div class="aciklama">Astarlı yüzeylerin kontrollü kurutma işlemi başlatıldı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">04.12.2025</div><div class="durum beklemede">1.Kat Boya</div></div><div class="aciklama">Birinci kat boya uygulaması yapıldı, renk kontrolleri yapıldı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">06.12.2025</div><div class="durum beklemede">2.Kat Boya</div></div><div class="aciklama">İkinci kat boya ile renk doygunluğu sağlandı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">08.12.2025</div><div class="durum beklemede">Kurutma</div></div><div class="aciklama">Boyalı yüzeylerin kontrollü kurutma işlemi başlatıldı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">11.12.2025</div><div class="durum beklemede">Montaj</div></div><div class="aciklama">Parçalar montaj için bir araya getirildi</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">13.12.2025</div><div class="durum">Paketleme</div></div><div class="aciklama">Ürünler özel korumalı paketleme ile hazırlandı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">13.12.2025</div><div class="durum">Teslimat</div></div><div class="aciklama">Teslimat tarihi ve saati müşteri ile planlandı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">14.12.2025</div><div class="durum">Montaj</div></div><div class="aciklama">Montaj ekibi müşteri adresinde çalışmaya başladı</div></div></div>
+            <div class="siparis-karti"><div class="siparis-satir"><div class="siparis-ust-bilgi"><div class="tarih">16.12.2025</div><div class="durum">Tamamlandı</div></div><div class="aciklama">İş tamamlandı, müşteri teslim aldı, memnuniyet kontrolü yapıldı</div></div></div>
+        </div>
+
+        <button onclick="window.close()" class="large-touch-button">Sayfayı Kapat</button>
+    </div>
+
+    <script>
+        // "ADSIZ PROJE"NİN WEB URL'Sİ - BU DOĞRU URL!
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbya8G05KVExM_E73U9FoMdXuop4nGpPEuT-CzwIED5fo0QhYAch4AKggqQx0Pd5C2CUaQ/exec';
+        
+        // SAYFA YÜKLENDİĞİNDE
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userType = urlParams.get('type');
+            const pin = urlParams.get('pin');
+            
+            console.log("🔍 URL Parametreleri:", { userType, pin });
+            
+            if (userType === 'customer' && pin) {
+                // GERÇEK MÜŞTERİ
+                document.getElementById('demoContainer').style.display = 'none';
+                document.getElementById('musteriContainer').style.display = 'block';
+                loadMusteriData(pin);
+            } else {
+                // DEMO
+                document.getElementById('demoContainer').style.display = 'block';
+                document.getElementById('musteriContainer').style.display = 'none';
+            }
+        });
+
+        // MÜŞTERİ VERİLERİNİ YÜKLE
+        async function loadMusteriData(pin) {
+            showLoading(true);
+            
+            try {
+                // ÖNCE MÜŞTERİ VERİLERİNİ ÇEK
+                const customerResponse = await fetch(`${WEB_APP_URL}?pin=${encodeURIComponent(pin)}`);
+                console.log("🔍 Response status:", customerResponse.status);
+                
+                const customerData = await customerResponse.json();
+                
+                console.log("📊 Müşteri Verisi:", customerData);
+                
+                if (customerData.success) {
+                    showMusteriData(customerData);
+                    
+                    // PDF'LERİ AYRI BİR İSTEKLE ÇEK
+                    await loadMusteriPDFs(pin);
+                } else {
+                    showError('Müşteri bulunamadı: ' + customerData.message);
+                    showDemoInstead();
+                }
+                
+            } catch (error) {
+                console.error("❌ Hata:", error);
+                showError('Bağlantı hatası! Sistem deneyimi gösteriliyor.');
+                showDemoInstead();
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // MÜŞTERİ PDF'LERİNİ YÜKLE
+        async function loadMusteriPDFs(pin) {
+            // PDF bilgisi yükleniyor mesajı kaldırıldı. Butonlar durumu zaten belirtiyor.
+            
+            try {
+                const pdfResponse = await fetch(`${WEB_APP_URL}?pin=${encodeURIComponent(pin)}`);
+                const pdfData = await pdfResponse.json();
+                
+                console.log("📎 PDF Verisi:", pdfData);
+                
+                if (pdfData.success) {
+                    showCustomerPDFs(pdfData);
+                } else {
+                    showPDFError('PDF belgeleri yüklenemedi: ' + pdfData.message);
+                    
+                    // PDF'LER GELMEZSE BİLE BUTONLARI GÖSTER (FALLBACK)
+                    const fallbackData = {
+                        success: true,
+                        teklifUrl: null,
+                        sozlesmeUrl: null
+                    };
+                    showCustomerPDFs(fallbackData);
+                }
+                
+            } catch (error) {
+                console.error("❌ PDF Hata:", error);
+                showPDFError('PDF bağlantı hatası');
+                
+                // HATA OLURSA BİLE BUTONLARI GÖSTER (FALLBACK)
+                const fallbackData = {
+                    success: true,
+                    teklifUrl: null,
+                    sozlesmeUrl: null
+                };
+                showCustomerPDFs(fallbackData);
+            }
+        }
+
+        // MÜŞTERİ VERİLERİNİ GÖSTER
+        function showMusteriData(customerData) {
+            document.getElementById('musteriAdi').textContent = customerData.customerName;
+            document.getElementById('toplamSiparis').textContent = `Toplam ${customerData.totalRecords} kayıt bulundu`;
+            
+            const siparisListesi = document.getElementById('musteriSiparisListesi');
+            siparisListesi.innerHTML = '';
+            
+            if (customerData.records && customerData.records.length > 0) {
+                customerData.records.forEach(record => {
+                    const siparisKarti = createSiparisKarti(record);
+                    siparisListesi.appendChild(siparisKarti);
+                });
+            } else {
+                siparisListesi.innerHTML = '<div class="hata-mesaji">Henüz sipariş kaydı bulunmuyor</div>';
+            }
+        }
+
+        // MÜŞTERİ PDF'LERİNİ GÖSTER
+        function showCustomerPDFs(pdfData) {
+            const teklifBtn = document.getElementById('teklifPdfBtn');
+            const sozlesmeBtn = document.getElementById('sozlesmePdfBtn');
+            const pdfInfo = document.getElementById('pdfInfo');
+            
+            console.log("🔗 PDF URL'leri:", pdfData);
+            
+            let activeCount = 0;
+            
+            // TEKLİF BUTONU
+            if (pdfData.teklifUrl && isValidUrl(pdfData.teklifUrl)) {
+                teklifBtn.href = pdfData.teklifUrl;
+                teklifBtn.target = '_blank';
+                teklifBtn.classList.add('active');
+                teklifBtn.removeAttribute('disabled');
+                teklifBtn.innerHTML = '📄 Teklif Formu';
+                activeCount++;
+            } else {
+                teklifBtn.classList.remove('active');
+                teklifBtn.setAttribute('disabled', 'true');
+                teklifBtn.innerHTML = '📄 Teklif Formu (Yok)';
+            }
+            
+            // SÖZLEŞME BUTONU
+            if (pdfData.sozlesmeUrl && isValidUrl(pdfData.sozlesmeUrl)) {
+                sozlesmeBtn.href = pdfData.sozlesmeUrl;
+                sozlesmeBtn.target = '_blank';
+                sozlesmeBtn.classList.add('active');
+                sozlesmeBtn.removeAttribute('disabled');
+                sozlesmeBtn.innerHTML = '📑 Sözleşme';
+                activeCount++;
+            } else {
+                sozlesmeBtn.classList.remove('active');
+                sozlesmeBtn.setAttribute('disabled', 'true');
+                sozlesmeBtn.innerHTML = '📑 Sözleşme (Yok)';
+            }
+            
+            // BİLGİ MESAJI: Başarılı durumda (PDF varsa) mesajı göstermiyoruz.
+            if (activeCount > 0) {
+                pdfInfo.style.display = 'none';
+            } else {
+                // Hiç PDF bulunamazsa kullanıcıyı bilgilendir
+                updatePDFInfo('PDF belge bulunamadı', true);
+            }
+        }
+
+        // PDF TIKLAMA KONTROLÜ
+        function handlePdfClick(event) {
+            const button = event.target;
+            if (button.disabled || !button.classList.contains('active')) {
+                event.preventDefault();
+                alert('PDF henüz hazır değil veya bulunamadı.');
+            }
+        }
+
+        // URL GEÇERLİLİK KONTROLÜ
+        function isValidUrl(string) {
+            if (!string) return false;
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // SİPARİŞ KARTI OLUŞTUR
+        function createSiparisKarti(record) {
+            let durumClass = '';
+            if (record.durum && record.durum.includes('Beklemede')) durumClass = 'beklemede';
+            else if (record.durum && record.durum.includes('Planlama')) durumClass = 'planlama';
+            else if (record.durum && record.durum.includes('İptal')) durumClass = 'iptal';
+            
+            const siparisKarti = document.createElement('div');
+            siparisKarti.className = 'siparis-karti';
+            siparisKarti.innerHTML = `
+                <div class="siparis-satir">
+                    <div class="siparis-ust-bilgi">
+                        <div class="tarih">${formatTarih(record.tarih)}</div>
+                        <div class="durum ${durumClass}">${record.durum || 'Aktif'}</div>
+                    </div>
+                    <div class="aciklama">${record.aciklama || 'Açıklama bulunmuyor'}</div>
+                </div>
+            `;
+            return siparisKarti;
+        }
+
+        // TARİH FORMATLA
+        function formatTarih(dateValue) {
+            if (!dateValue) return 'Bilinmiyor';
+            try {
+                const dateStr = dateValue.toString();
+                if (dateStr.includes('T')) {
+                    const date = new Date(dateStr);
+                    return date.toLocaleDateString('tr-TR');
+                }
+                return dateStr;
+            } catch (e) {
+                return 'Bilinmiyor';
+            }
+        }
+
+        // YARDIMCI FONKSİYONLAR
+        function showLoading(show) {
+            document.getElementById('loadingCustomer').style.display = show ? 'block' : 'none';
+        }
+
+        // PDF BİLGİ ALANINI KONTROL EDEN YENİ FONKSİYON (Sadece Hata/Uyarı Gösterir)
+        function updatePDFInfo(message, isError = false) {
+            const pdfInfo = document.getElementById('pdfInfo');
+            if (pdfInfo) {
+                pdfInfo.textContent = message;
+                pdfInfo.style.display = 'block'; // Mesaj varsa göster
+                pdfInfo.className = isError ? 'pdf-info error-message' : 'pdf-info'; 
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('hataMesaji').style.display = 'block';
+            document.getElementById('hataMesaji').textContent = message;
+        }
+
+        function showPDFError(message) {
+            updatePDFInfo('❌ ' + message, true);
+            console.log("📎 PDF Hatası:", message);
+        }
+
+        function showDemoInstead() {
+            document.getElementById('demoContainer').style.display = 'block';
+            document.getElementById('musteriContainer').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
